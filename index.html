@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Class Randomizer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --accent: #2563eb;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(145deg, #0b1023, #0f172a 55%, #0b1023);
+      color: var(--text);
+    }
+    header {
+      padding: 24px 20px 8px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.2px;
+    }
+    header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    main {
+      max-width: 980px;
+      margin: 24px auto 56px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel h2 .badge {
+      font-size: 0.72rem;
+      background: #0b1225;
+      border: 1px solid #132042;
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    textarea, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: #0b1225;
+      color: var(--text);
+      border: 1px solid #132042;
+      border-radius: 10px;
+      padding: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea:focus, input:focus {
+      border-color: #2b4aa6;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.35;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.94rem;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; }
+    .btn {
+      background: #0b1225;
+      color: var(--text);
+      border: 1px solid #2a3253;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.02s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { background: #10183a; border-color: #3c4a82; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--accent); border-color: #1d4ed8; }
+    .btn.primary:hover { background: #1e50ef; }
+    .btn.good { background: var(--good); border-color: #059669; }
+    .btn.warn { background: var(--warn); border-color: #b45309; }
+    .btn.bad { background: var(--bad); border-color: #b91c1c; }
+    .btn.ghost { background: transparent; border-color: #2a3253; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .counter { font-variant-numeric: tabular-nums; }
+    .list-preview {
+      background: #0b1225;
+      border: 1px dashed #25325d;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 120px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+    }
+    .pill {
+      background: #10183a;
+      border: 1px solid #233061;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill .idx {
+      background: #0e1531;
+      border: 1px solid #1c2e64;
+      color: #93c5fd;
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+    }
+    .output {
+      background: #0b1225;
+      border: 1px solid #25325d;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 200px;
+    }
+    .group {
+      border: 1px solid #22305f;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #0f1a3b;
+    }
+    .group h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #93c5fd;
+    }
+    .group ul { margin: 0; padding-left: 18px; }
+    .group ul li { margin: 4px 0; }
+    .one-winner {
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0f1a3b;
+      border: 1px solid #22305f;
+    }
+    .winner-badge {
+      background: #0e1531;
+      color: #a7f3d0;
+      border: 1px solid #1c2e64;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.8rem;
+    }
+    footer {
+      max-width: 980px;
+      margin: 16px auto 40px;
+      padding: 0 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .hr {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #1f2a4f 30%, #1f2a4f 70%, transparent);
+      margin: 12px 0;
+    }
+    .kicker { font-size: 0.86rem; color: #93c5fd; }
+    .spacer { height: 8px; }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .list-preview { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Class Randomizer</h1>
+    <p>Shuffle students, make random groups, and pick a random student — all in one page.</p>
+  </header>
+
+  <main>
+    <!-- LEFT: INPUT -->
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">Student List <span class="badge">one name per line</span></h2>
+      <textarea id="studentInput" placeholder="e.g.
+Alex Johnson
+Mia Chen
+Luis García
+Zoe Novak
+…"></textarea>
+
+      <div class="spacer"></div>
+
+      <div class="row">
+        <button class="btn primary" id="saveBtn" title="Save to your browser">Save</button>
+        <button class="btn ghost" id="loadBtn" title="Load from your browser">Load</button>
+        <button class="btn ghost" id="clearBtn" title="Clear text area">Clear</button>
+        <button class="btn bad" id="wipeStorageBtn" title="Remove saved list from browser">Wipe Saved</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="row" aria-live="polite">
+        <div>
+          <span class="muted">Detected students:</span>
+          <strong class="counter" id="countLabel">0</strong>
+        </div>
+        <div>
+          <span class="muted">Preview:</span>
+        </div>
+      </div>
+      <div class="list-preview" id="listPreview" aria-label="Current list preview"></div>
+
+      <div class="hr"></div>
+
+      <div class="row">
+        <button class="btn" id="shuffleBtn" title="Shuffle the list">Shuffle List</button>
+        <button class="btn warn" id="copyBtn" title="Copy list to clipboard">Copy</button>
+        <button class="btn ghost" id="downloadBtn" title="Download list as .txt">Download</button>
+        <label class="muted" style="align-self:center;">
+          Separator:
+          <input id="separatorInput" type="text" value="\n" style="max-width:160px;" aria-label="Export separator">
+        </label>
+      </div>
+    </section>
+
+    <!-- RIGHT: ACTIONS -->
+    <section class="panel" aria-labelledby="actions-title">
+      <h2 id="actions-title">Random Actions</h2>
+
+      <div class="kicker">Create random groups</div>
+      <div class="row" style="margin-top:6px;">
+        <label>
+          <span class="muted">By size</span>
+          <input id="groupSize" type="number" min="2" step="1" placeholder="e.g., 3" />
+        </label>
+        <button class="btn good" id="makeGroupsBySize">Make Groups</button>
+      </div>
